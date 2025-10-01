@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Users</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        header {
+            background: #222;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 15px;
+            padding: 8px 12px;
+            background: #444;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background: #f4b400;
+            color: #000;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #222;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+        <nav>
+            <a href="/admin/orders">📦 Orders</a>
+            <a href="/admin/payments">💳 Payments</a>
+            <a href="/admin/users">👥 Users</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2>Users</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>Created</th>
+                    <th>Orders</th>
+                </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function fetchUsers() {
+            const res = await fetch("/api/admin/users");
+            const data = await res.json();
+            const tbody = document.getElementById("usersTable");
+            tbody.innerHTML = "";
+            data.forEach(u => {
+                tbody.innerHTML += `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.email}</td>
+            <td>${u.created_at}</td>
+            <td>${u.orders_count}</td>
+          </tr>
+        `;
+            });
+        }
+        fetchUsers();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Global Express Logistics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 750px;
+            background: #fff;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #111827;
+        }
+
+        .note {
+            background: #fff7e6;
+            padding: 15px;
+            border-left: 5px solid #f59e0b;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+
+        .methods {
+            margin-bottom: 25px;
+        }
+
+        .method {
+            background: #f9fafb;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .method h4 {
+            margin-bottom: 10px;
+            font-size: 16px;
+            color: #1f2937;
+        }
+
+        .method p {
+            margin: 6px 0;
+            font-size: 14px;
+        }
+
+        .qr {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .qr img {
+            width: 150px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 4px;
+            background: white;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            font-size: 15px;
+            transition: border 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #f4b400;
+            outline: none;
+            box-shadow: 0 0 6px rgba(244, 180, 0, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #111827;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #f4b400;
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>💳 Make a Payment</h2>
+
+        <div class="note">
+            <p><strong>Instructions:</strong> Use any of the following payment methods to send your payment. After
+                payment, upload
+                your proof (screenshot/receipt), write which method you used, and submit for confirmation by admin.</p>
+        </div>
+
+        <!-- List of Payment Methods -->
+        <div class="methods">
+            <div class="method">
+                <h4><i class="fab fa-paypal"></i> PayPal</h4>
+                <p>Send payment to: <strong>payments@globalexpress.com</strong></p>
+            </div>
+
+            <div class="method">
+                <h4><i class="fab fa-cash-app"></i> CashApp</h4>
+                <p>Send payment to: <strong>$GlobalExpressPay</strong></p>
+            </div>
+
+            <div class="method">
+                <h4><i class="fas fa-university"></i> Bank Transfer</h4>
+                <p><strong>Bank Name:</strong> First National Bank</p>
+                <p><strong>Account Name:</strong> Global Express Logistics</p>
+                <p><strong>Account Number:</strong> 1234567890</p>
+                <p><strong>SWIFT Code:</strong> FNBNG123</p>
+            </div>
+
+            <div class="method">
+                <h4><i class="fas fa-mobile-alt"></i> Zelle</h4>
+                <p>Send payment to: <strong>zelle@globalexpress.com</strong></p>
+            </div>
+
+            <div class="method">
+                <h4><i class="fab fa-bitcoin"></i> Bitcoin</h4>
+                <p>Wallet Address:</p>
+                <p><strong>bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh</strong></p>
+                <div class="qr">
+                    <img src="/static/kanchanara-rhm7H8X5J98-unsplash.jpg" alt="Bitcoin QR">
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Proof Form -->
+        <form action="/submit_payment" method="POST" enctype="multipart/form-data">
+            <label for="method_used">Payment Method Used</label>
+            <input type="text" id="method_used" name="method_used" placeholder="e.g. PayPal, CashApp, Zelle, Bank, BTC"
+                required>
+
+            <label for="txid">Transaction ID / Reference</label>
+            <input type="text" id="txid" name="txid" placeholder="Enter payment reference" required>
+
+            <label for="amount">Amount Paid (USD)</label>
+            <input type="number" id="amount" name="amount" placeholder="Enter amount" required>
+
+            <label for="proof">Upload Payment Proof (Screenshot/Receipt)</label>
+            <input type="file" id="proof" name="proof" accept="image/*,application/pdf" required>
+
+            <label for="notes">Additional Notes (Optional)</label>
+            <textarea id="notes" name="notes" rows="4" placeholder="Enter any extra details..."></textarea>
+
+            <button type="submit" ><i class="fas fa-paper-plane"></i> Submit Payment</button>
+        </form>
+    </div>
+</body>
+
+</html>

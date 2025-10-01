@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Order - Global Express Logistics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 700px;
+            margin: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #222;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #f4b400;
+            color: #000;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 6px;
+        }
+
+        .btn:hover {
+            background: #222;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        {% if order %}
+        <h2>📋 Confirm Your Order</h2>
+        <table>
+            <tr>
+                <td><strong>Sender:</strong></td>
+                <td>{{ order.sender_name }} ({{ order.sender_email }})</td>
+            </tr>
+            <tr>
+                <td><strong>Receiver:</strong></td>
+                <td>{{ order.receiver_name }} ({{ order.receiver_email }})</td>
+            </tr>
+            <tr>
+                <td><strong>Item:</strong></td>
+                <td>{{ order.item_description }}</td>
+            </tr>
+            <tr>
+                <td><strong>Weight:</strong></td>
+                <td>{{ order.weight }} kg</td>
+            </tr>
+            <tr>
+                <td><strong>Shipping Fee:</strong></td>
+                <td>${{ "%.2f"|format(order.shipping_fee) }}</td>
+            </tr>
+            <tr>
+                <td><strong>Tracking Code:</strong></td>
+                <td>{{ order.tracking_code }}</td>
+            </tr>
+        </table>
+    
+        <a href="/payment/{{ order.tracking_code }}" class="btn">✅ Proceed to Payment</a>
+        <a href="/order" class="btn" style="background:#ccc;">✏️ Edit Order</a>
+        {% else %}
+        <p style="color:red;">{{ error }}</p>
+        {% endif %}
+    </div>
+
+</body>
+
+</html>

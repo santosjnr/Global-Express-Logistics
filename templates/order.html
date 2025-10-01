@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Shipping Order - Global Express Logistics</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background: url('/static/hero.png') no-repeat center center/cover;
+            /* background: #f4f7fa; */
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #222, #444);
+            color: #fff;
+            padding: 18px 20px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #222;
+            border-left: 5px solid #f4b400;
+            padding-left: 10px;
+            font-size: 20px;
+        }
+
+        form {
+            display: grid;
+            gap: 25px;
+        }
+
+        .form-section {
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #444;
+        }
+
+        input,
+        textarea,
+        select {
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #f4b400;
+            box-shadow: 0 0 6px rgba(244, 180, 0, 0.4);
+        }
+
+        textarea {
+            resize: none;
+        }
+
+        .btn-submit {
+            padding: 14px;
+            background: #f4b400;
+            border: none;
+            color: #000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #222;
+            color: #fff;
+            transform: scale(1.02);
+        }
+
+        .fee-display {
+            background: #fdf5e6;
+            padding: 15px;
+            border-left: 6px solid #f4b400;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .note {
+            font-size: 14px;
+            color: #666;
+            margin-top: -10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        🚚 Global Express Logistics - Create Order
+    </header>
+
+    <div class="container">
+        <form id="orderForm">
+
+            <!-- Sender Info -->
+            <div class="form-section">
+                <h2>📦 Sender Information</h2>
+                <div class="form-group">
+                    <label for="senderName">Full Name</label>
+                    <input type="text" id="senderName" required>
+                </div>
+                <div class="form-group">
+                    <label for="senderEmail">Email</label>
+                    <input type="email" id="senderEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="senderPhone">Phone</label>
+                    <input type="text" id="senderPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="senderAddress">Address</label>
+                    <textarea id="senderAddress" rows="2" required></textarea>
+                </div>
+            </div>
+
+            <!-- Receiver Info -->
+            <div class="form-section">
+                <h2>📍 Receiver Information</h2>
+                <div class="form-group">
+                    <label for="receiverName">Full Name</label>
+                    <input type="text" id="receiverName" required>
+                </div>
+                <div class="form-group">
+                    <label for="receiverEmail">Email</label>
+                    <input type="email" id="receiverEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="receiverPhone">Phone</label>
+                    <input type="text" id="receiverPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="receiverAddress">Address</label>
+                    <textarea id="receiverAddress" rows="2" required></textarea>
+                </div>
+            </div>
+
+            <!-- Order Info -->
+            <div class="form-section">
+                <h2>📑 Shipment Details</h2>
+                <div class="form-group">
+                    <label for="itemDescription">Item Description</label>
+                    <textarea id="itemDescription" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" min="0.1" step="0.1" required>
+                    <span class="note">* Minimum chargeable weight: 0.5kg</span>
+                </div>
+                <div class="form-group">
+                    <label for="deliverySpeed">Delivery Speed</label>
+                    <select id="deliverySpeed" required>
+                        <option value="">-- Select --</option>
+                        <option value="standard">Standard (3-5 days)</option>
+                        <option value="express">Express (1-2 days)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Fees Display -->
+            <div class="fee-display" id="feeDisplay">
+                Shipping Fee: $0
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-submit">✅ Generate Order</button>
+        </form>
+
+
+    </div>
+
+    <script>
+
+        function getQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                weight: params.get("weight"),
+                destination: params.get("destination"),
+                cost: params.get("cost")
+            };
+        }
+
+        window.onload = () => {
+            const { weight, destination, cost } = getQueryParams();
+            if (weight) document.getElementById("weight").value = weight;
+            if (destination) document.getElementById("destination").value = destination;
+            if (cost) document.getElementById("shipping_fee").value = `$${cost}`;
+        };
+
+        const orderForm = document.getElementById("orderForm");
+        const weightInput = document.getElementById("weight");
+        const deliverySpeed = document.getElementById("deliverySpeed");
+        const feeDisplay = document.getElementById("feeDisplay");
+
+        function calculateFee() {
+            const weight = parseFloat(weightInput.value) || 0;
+            const speed = deliverySpeed.value;
+            let fee = 0;
+
+            if (speed === "standard") {
+                fee = weight * 70;
+            } else if (speed === "express") {
+                fee = weight * 100;
+            }
+
+            if (weight > 0 && weight < 0.5) {
+                fee = speed === "express" ? 50 : 35;
+            }
+
+            feeDisplay.textContent = "Shipping Fee: $" + fee.toFixed(2);
+            return fee;
+        }
+
+        weightInput.addEventListener("input", calculateFee);
+        deliverySpeed.addEventListener("change", calculateFee);
+
+        // Handle form submission
+        orderForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const orderData = {
+                sender_name: senderName.value,
+                sender_email: senderEmail.value,
+                sender_phone: senderPhone.value,
+                sender_address: senderAddress.value,
+                receiver_name: receiverName.value,
+                receiver_email: receiverEmail.value,
+                receiver_phone: receiverPhone.value,
+                receiver_address: receiverAddress.value,
+                item_description: itemDescription.value,
+                weight: weightInput.value,
+                delivery_speed: deliverySpeed.value,
+                shipping_fee: calculateFee()   // auto-calculated
+            };
+
+
+            try {
+                const response = await fetch("/create_order", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(orderData)
+                });
+
+                const data = await response.json();
+
+                if (data.tracking_code) {
+                    // ✅ Redirect to confirmation page
+                    window.location.href = `/confirm/${data.tracking_code}`;
+                } else {
+                    alert("Error creating order.");
+                }
+            } catch (err) {
+                alert("❌ Failed to connect to server.");
+            }
+        });
+
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Global Express Logistics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: url("{{ url_for('static', filename='hero.png') }}") no-repeat center center/cover;
+        }
+
+        header {
+            background: #222;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 15px;
+            padding: 8px 12px;
+            background: #444;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            background: #f4b400;
+            color: #000;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        table th {
+            background: #222;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f4f4f4;
+        }
+
+        .actions button {
+            margin: 2px;
+            padding: 6px 10px;
+            font-size: 13px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .paid {
+            background: #4caf50;
+            color: white;
+        }
+
+        .transit {
+            background: #2196f3;
+            color: white;
+        }
+
+        .delivered {
+            background: #9c27b0;
+            color: white;
+        }
+
+        .refund {
+            background: #f44336;
+            color: white;
+        }
+
+        .actions button:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+        <nav>
+            <a href="#orders">📦 Orders</a>
+            <a href="/admin/payments">💳 Payments</a>
+            <a href="/admin/users">👥 Users</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2>Orders</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tracking Code</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Item</th>
+                    <th>Weight</th>
+                    <th>Fee</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="ordersTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function fetchOrders() {
+            try {
+                const res = await fetch("/api/admin/orders");
+                if (!res.ok) throw new Error("Failed to load orders");
+                const data = await res.json();
+
+                const tableBody = document.getElementById("ordersTable");
+                tableBody.innerHTML = "";
+
+                data.forEach(order => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+            <td>${order.id}</td>
+            <td>${order.tracking_code}</td>
+            <td>${order.sender_name} <br> (${order.sender_email})</td>
+            <td>${order.receiver_name} <br> (${order.receiver_email})</td>
+            <td>${order.item_description}</td>
+            <td>${order.weight} kg</td>
+            <td>$${order.shipping_fee}</td>
+            <td>${order.payment_status}</td>
+            <td>${order.order_status}</td>
+            <td class="actions">
+              <button class="paid" onclick="updateOrder(${order.id}, 'mark_paid')">Mark Paid</button>
+              <button class="transit" onclick="updateOrder(${order.id}, 'in_transit')">In Transit</button>
+              <button class="delivered" onclick="updateOrder(${order.id}, 'delivered')">Delivered</button>
+              <button class="refund" onclick="updateOrder(${order.id}, 'refund')">Refund</button>
+            </td>
+          `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        }
+
+        async function updateOrder(id, action) {
+            try {
+                const res = await fetch(`/api/admin/order/${id}/update`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action })
+                });
+
+                if (!res.ok) throw new Error("Update failed");
+
+                alert("Order updated successfully!");
+                fetchOrders();
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        }
+
+        // Load orders on page load
+        fetchOrders();
+
+        async function loadUsers() {
+            const res = await fetch("/api/admin/users");
+            const users = await res.json();
+            const tbody = document.querySelector("#users-table tbody");
+            tbody.innerHTML = "";
+            users.forEach(u => {
+                tbody.innerHTML += `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.email}</td>
+            <td>${u.created_at}</td>
+            <td>${u.orders_count}</td>
+          </tr>
+        `;
+            });
+        }
+
+    </script>
+</body>
+
+</html>

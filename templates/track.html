@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Shipment | FastShip Logistics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        header {
+            background: #222;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 22px;
+            color: #f4b400;
+        }
+
+        nav a {
+            color: white;
+            margin-left: 20px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #f4b400;
+        }
+
+        .track-container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .track-container h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .track-container p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        .track-form {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .track-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .track-form button {
+            padding: 12px 20px;
+            border: none;
+            background: #f4b400;
+            color: black;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .track-form button:hover {
+            background: #222;
+            color: white;
+        }
+
+        .status-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f1f1f1;
+            border-radius: 10px;
+            display: none;
+            text-align: left;
+        }
+
+        .status-box h3 {
+            margin-top: 0;
+            color: #f4b400;
+        }
+
+        .timeline {
+            margin-top: 20px;
+            border-left: 3px solid #f4b400;
+            padding-left: 15px;
+        }
+
+        .timeline div {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .timeline div::before {
+            content: "";
+            position: absolute;
+            left: -11px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            background: #f4b400;
+            border-radius: 50%;
+        }
+
+        /* Timeline container */
+        .timeline {
+            position: relative;
+            margin: 20px 0;
+            padding-left: 40px;
+            border-left: 3px solid #f4b400;
+            /* yellow line */
+        }
+
+        /* Timeline item */
+        .timeline-item {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        /* Timeline dots */
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -12px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            background: #f4b400;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #f4b400;
+        }
+
+        /* Status text */
+        .timeline-item h4 {
+            margin: 0;
+            font-size: 18px;
+            color: #222;
+        }
+
+        /* Extra details */
+        .timeline-item p {
+            margin: 3px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* Default yellow dot */
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -12px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            background: #f4b400;
+            /* yellow */
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #f4b400;
+        }
+
+        /* Green for Delivered */
+        .timeline-item.delivered::before {
+            background: #28a745;
+            box-shadow: 0 0 0 2px #28a745;
+        }
+
+        /* Red for Cancelled/Denied */
+        .timeline-item.cancelled::before,
+        .timeline-item.denied::before {
+            background: #dc3545;
+            box-shadow: 0 0 0 2px #dc3545;
+        }
+
+        /* Blue for Approved */
+        .timeline-item.approved::before {
+            background: #007bff;
+            box-shadow: 0 0 0 2px #007bff;
+        }
+
+        /* Orange for Pending/In Transit */
+        .timeline-item.transit::before,
+        .timeline-item.pending::before {
+            background: #ffc107;
+            box-shadow: 0 0 0 2px #ffc107;
+        }
+
+
+        footer {
+            margin-top: 50px;
+            background: #222;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header>
+        <h2>🌍 GlobalExpress</h2>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="order.html">Order</a>
+            <a href="track.html">Track</a>
+        </nav>
+    </header>
+
+    <div id="statusBox" style="display:none; margin-top:20px;">
+        <h3>Tracking Details</h3>
+        <div id="trackingTimeline" class="timeline"></div>
+    </div>
+
+
+    <!-- Tracking Section -->
+    <div class="track-container">
+        <h1>Track Your Shipment</h1>
+        <p>Enter your tracking number below to get the latest updates on your delivery.</p>
+
+        <form class="track-form" onsubmit="trackShipment(event)">
+            <input type="text" id="trackingNumber" placeholder="Enter Tracking Number" required>
+            <button type="submit">Track</button>
+        </form>
+
+        <div class="status-box" id="statusBox">
+            <h3>Shipment Status</h3>
+            <p><strong>Tracking Number:</strong> <span id="trackingId"></span></p>
+            <div class="timeline" id="trackingTimeline">
+                <!-- Status updates will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 FastShip Logistics. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        async function trackShipment(event) {
+            event.preventDefault();
+            const trackingNumber = document.getElementById('trackingNumber').value;
+            document.getElementById('trackingId').textContent = trackingNumber;
+
+            try {
+                const response = await fetch(`/api/track?tracking_number=${trackingNumber}`);
+                const data = await response.json();
+
+                let timelineHTML = "";
+
+                if (data.error) {
+                    timelineHTML = `<div style="color:red;">${data.error}</div>`;
+                } else {
+                    timelineHTML += `
+                <div><strong>Item:</strong> ${data.item_description || "N/A"}</div>
+                <div><strong>Current Status:</strong> ${data.order_status || "N/A"}</div>
+                <div><strong>Payment:</strong> ${data.payment_status || "N/A"}</div>
+                <hr/>
+                <h4>Shipment History:</h4>
+            `;
+
+                    // ✅ Single loop with status color classes
+                    data.history.forEach(update => {
+                        let statusClass = "";
+
+                        if (update.status.toLowerCase().includes("delivered")) {
+                            statusClass = "delivered";
+                        } else if (update.status.toLowerCase().includes("cancel") || update.status.toLowerCase().includes("denied")) {
+                            statusClass = "cancelled";
+                        } else if (update.status.toLowerCase().includes("approved")) {
+                            statusClass = "approved";
+                        } else if (update.status.toLowerCase().includes("transit") || update.status.toLowerCase().includes("pending")) {
+                            statusClass = "transit";
+                        }
+
+                        timelineHTML += `
+                    <div class="timeline-item ${statusClass}">
+                        <h4>${update.status}</h4>
+                        <p><strong>Location:</strong> ${update.location || "N/A"}</p>
+                        <p><strong>Time:</strong> ${update.time}</p>
+                        ${update.note ? `<p><em>${update.note}</em></p>` : ""}
+                    </div>
+                `;
+                    });
+                }
+
+                document.getElementById('trackingTimeline').innerHTML = timelineHTML;
+                document.getElementById('statusBox').style.display = "block";
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('trackingTimeline').innerHTML = `<div style="color:red;">Server error. Please try again later.</div>`;
+                document.getElementById('statusBox').style.display = "block";
+            }
+        }
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Payments</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        header {
+            background: #222;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 15px;
+            padding: 8px 12px;
+            background: #444;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background: #f4b400;
+            color: #000;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #222;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Admin Dashboard</h1>
+        <nav>
+            <a href="/admin/orders">📦 Orders</a>
+            <a href="/admin/payments">💳 Payments</a>
+            <a href="/admin/users">👥 Users</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2>Payments</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody id="paymentsTable"></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function fetchPayments() {
+            const res = await fetch("/api/admin/payments");
+            const data = await res.json();
+            const tbody = document.getElementById("paymentsTable");
+            tbody.innerHTML = "";
+            data.forEach(p => {
+                tbody.innerHTML += `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.user_email}</td>
+            <td>$${p.amount}</td>
+            <td>${p.method}</td>
+            <td>${p.status}</td>
+            <td>${p.created_at}</td>
+          </tr>
+        `;
+            });
+        }
+        fetchPayments();
+    </script>
+</body>
+
+</html>
